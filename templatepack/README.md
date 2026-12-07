@@ -1,0 +1,55 @@
+# Pulse Clean Architecture Web API template
+
+A `dotnet new` template for a production-ready ASP.NET Core (.NET 10) Web API built on Clean Architecture.
+
+## Install
+
+```
+dotnet new install Pulse.CleanArchitecture.Templates
+```
+
+## Create a project
+
+```
+dotnet new pulse-api -n Acme.Orders
+cd Acme.Orders
+dotnet tool restore
+dotnet build
+dotnet test
+```
+
+`-n` sets your project name. It is applied everywhere: project and folder names, namespaces, database name, log file name, Swagger title and JWT issuer.
+
+| Option | Default | Description |
+|---|---|---|
+| `-n, --name` | current folder name | Project/namespace name, e.g. `Acme.Orders` |
+| `--company` | `MyCompany` | Solution file name (`<Company>.Template.sln`) and assembly metadata |
+| `--http-port` | `5080` | HTTP port of the launch profile |
+| `--https-port` | `7080` | HTTPS port of the launch profile |
+
+Then set a JWT signing key and run:
+
+```
+dotnet user-secrets set "Jwt:SecretKey" "<at least 32 random characters>" --project src/Acme.Orders.WebAPI
+dotnet run --project src/Acme.Orders.WebAPI --launch-profile http
+```
+
+Open http://localhost:5080/swagger. The generated `README.md` documents the architecture and how to extend it.
+
+## What you get
+
+- **Layers:** Domain, Application, Infrastructure and WebAPI, plus unit and integration test projects.
+- **CQRS:** MediatR with logging, validation (FluentValidation) and transaction pipeline behaviors.
+- **Data:** EF Core 10 with SQL Server, migrations, generic repository and unit of work, audit columns, soft delete and domain events.
+- **Security:** ASP.NET Core Identity with JWT bearer tokens, role-based policies and admin seeding.
+- **Cross-cutting:** Serilog structured logging, correlation IDs and global exception handling with a standard response envelope.
+- **API:** Swagger/OpenAPI, URL API versioning, pagination/filtering/sorting and health checks (`/health/live`, `/health/ready`).
+- **Tests:** xUnit, Moq, FluentAssertions and WebApplicationFactory with in-memory SQLite.
+- **Build:** Central Package Management, `.editorconfig` and strongly typed options validated at startup.
+
+## Update / uninstall
+
+```
+dotnet new install Pulse.CleanArchitecture.Templates   # installs the latest version
+dotnet new uninstall Pulse.CleanArchitecture.Templates
+```

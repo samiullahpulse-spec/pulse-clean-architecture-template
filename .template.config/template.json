@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Pulse",
+  "classifications": [ "Web", "WebAPI", "Clean Architecture", "CQRS" ],
+  "identity": "Pulse.CleanArchitecture.WebApi",
+  "groupIdentity": "Pulse.CleanArchitecture",
+  "name": "Pulse Clean Architecture Web API",
+  "description": "ASP.NET Core Web API with Clean Architecture, CQRS (MediatR), FluentValidation, EF Core (SQL Server), ASP.NET Core Identity + JWT, Serilog, Swagger, health checks and xUnit tests.",
+  "shortName": "pulse-api",
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "sourceName": "MyProject",
+  "preferNameDirectory": true,
+  "guids": [
+    "0b6f1b4e-5d0a-4c7e-9a43-2f6d8c1e7a90"
+  ],
+  "symbols": {
+    "Company": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "Company name used in the solution file name and assembly metadata.",
+      "defaultValue": "MyCompany",
+      "replaces": "MyCompany",
+      "fileRename": "MyCompany"
+    },
+    "HttpPort": {
+      "type": "parameter",
+      "datatype": "integer",
+      "description": "HTTP port used by the WebAPI launch profile.",
+      "defaultValue": "5080",
+      "replaces": "5080"
+    },
+    "HttpsPort": {
+      "type": "parameter",
+      "datatype": "integer",
+      "description": "HTTPS port used by the WebAPI launch profile.",
+      "defaultValue": "7080",
+      "replaces": "7080"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            ".git/**",
+            ".github/**",
+            "LICENSE",
+            ".vs/**",
+            ".vscode/**",
+            ".idea/**",
+            "**/[Bb]in/**",
+            "**/[Oo]bj/**",
+            "artifacts/**",
+            "templatepack/**",
+            "nupkg/**",
+            "**/logs/**",
+            "**/TestResults/**",
+            "**/*.user",
+            "**/*.nupkg"
+          ]
+        }
+      ]
+    }
+  ]
+}

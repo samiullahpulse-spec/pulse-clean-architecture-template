@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Packs the repository root as a 'dotnet new' template package.
+      install-local.cmd               -> pack + install from this source (for testing)
+      publish.cmd <NUGET_API_KEY>     -> push the package to nuget.org
+    Once published, anyone can install it with:
+      dotnet new install Pulse.CleanArchitecture.Templates
+    This project is not part of the solution and is excluded from generated projects.
+  -->
+  <PropertyGroup>
+    <PackageType>Template</PackageType>
+    <PackageId>Pulse.CleanArchitecture.Templates</PackageId>
+    <!-- Bump for every release (nuget.org rejects re-publishing an existing version). CI overrides it from the git tag. -->
+    <Version>1.0.0</Version>
+    <Title>Pulse Clean Architecture Web API template</Title>
+    <Authors>Pulse</Authors>
+    <Description>dotnet new template for an ASP.NET Core (.NET 10) Web API with Clean Architecture: CQRS with MediatR, FluentValidation, EF Core + SQL Server, ASP.NET Core Identity + JWT, Serilog, Swagger, API versioning, health checks, soft delete, auditing and xUnit unit/integration tests. Usage: dotnet new pulse-api -n YourProject</Description>
+    <PackageTags>dotnet-new;templates;template;clean-architecture;cqrs;mediatr;webapi;aspnetcore;efcore;jwt</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/samiullahpulse-spec/pulse-clean-architecture-template</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/samiullahpulse-spec/pulse-clean-architecture-template.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Template packages intentionally contain no lib/ assemblies. -->
+    <NoWarn>$(NoWarn);NU5128;NU5110;NU5111</NoWarn>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="..\**\*"
+             Exclude="..\**\bin\**;..\**\obj\**;..\.git\**;..\.github\**;..\.vs\**;..\.vscode\**;..\.idea\**;..\artifacts\**;..\nupkg\**;..\templatepack\**;..\**\logs\**;..\**\TestResults\**;..\**\*.user;..\**\*.nupkg;..\LICENSE"
+             PackagePath="content\CleanArchitecture\%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <Compile Remove="**\*" />
+  </ItemGroup>
+
+</Project>

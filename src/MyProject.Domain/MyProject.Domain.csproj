@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Domain layer has NO package or project dependencies. Keep it that way. -->
+  <PropertyGroup>
+    <RootNamespace>MyProject.Domain</RootNamespace>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,27 @@
+<Project>
+  <!--
+    Shared MSBuild settings applied to every project in the solution.
+    Keep project files small: only project-specific settings belong in a .csproj.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Quality gates -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- NuGet vulnerability audit stays a warning so a newly published advisory does not break every build. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+
+    <!-- XML docs feed Swagger; missing docs are not an error. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <Company>MyCompany</Company>
+    <Product>MyProject</Product>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

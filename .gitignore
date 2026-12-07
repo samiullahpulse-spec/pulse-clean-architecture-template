@@ -1,0 +1,28 @@
+## .NET build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+nupkg/
+*.nupkg
+
+## IDE / user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+
+## Test results / coverage
+TestResults/
+coverage*.xml
+*.coverage
+
+## Runtime
+logs/
+*.log
+
+## Secrets (use user-secrets or environment variables instead)
+appsettings.*.local.json
+*.pfx
+.env

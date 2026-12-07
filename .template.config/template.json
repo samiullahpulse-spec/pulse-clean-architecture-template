@@ -79,25 +79,25 @@
       "defaultValue": "false",
       "description": "Add a Blazor WebAssembly frontend (sign in, register, profile) that calls the API."
     },
-    "UserTypes": {
+    "Projects": {
       "type": "parameter",
       "datatype": "text",
       "defaultValue": "",
-      "description": "Comma-separated user types chosen at registration, e.g. \"RodMain,QC,LDA\". Each becomes a role. Empty = no user type."
+      "description": "Comma-separated projects users can be given access to, e.g. \"RodMain,QC,LDA\". Admins assign users; endpoints use [Authorize(Policy = \"Project:QC\")]."
     },
-    "UserTypesJson": {
+    "ProjectsJson": {
       "type": "generated",
       "generator": "regex",
       "parameters": {
-        "source": "UserTypes",
+        "source": "Projects",
         "steps": [
           { "regex": "^\\s+|\\s+$", "replacement": "" },
           { "regex": "\\s*,\\s*", "replacement": "\", \"" },
-          { "regex": "^(.+)$", "replacement": "\"UserTypes\": [ \"$1\" ]" },
-          { "regex": "^$", "replacement": "\"UserTypes\": []" }
+          { "regex": "^(.+)$", "replacement": "\"Projects\": [ \"$1\" ]" },
+          { "regex": "^$", "replacement": "\"Projects\": []" }
         ]
       },
-      "replaces": "\"UserTypes\": []"
+      "replaces": "\"Projects\": []"
     },
     "TemplateSource": {
       "type": "computed",

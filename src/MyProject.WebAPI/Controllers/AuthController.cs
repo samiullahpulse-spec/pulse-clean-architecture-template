@@ -2,7 +2,6 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 using MyProject.Application.Common.Interfaces;
 using MyProject.Application.Common.Models;
 using MyProject.Application.Common.Security;
@@ -43,15 +42,7 @@ public sealed class AuthController(ISender sender) : ApiControllerBase
         return Ok(ApiResponse<AuthResponse>.Ok(result));
     }
 
-    /// <summary>User types a person can choose when registering (empty when user types are not used).</summary>
-    [HttpGet("user-types")]
-    [AllowAnonymous]
-    [ProducesResponseType<ApiResponse<IReadOnlyList<string>>>(StatusCodes.Status200OK)]
-    public ActionResult<ApiResponse<IReadOnlyList<string>>> UserTypes(
-        [FromServices] IOptions<RegistrationOptions> registrationOptions) =>
-        Ok(ApiResponse<IReadOnlyList<string>>.Ok(registrationOptions.Value.UserTypes));
-
-    /// <summary>Returns the user the bearer token belongs to (a quick way to check a token works).</summary>
+    /// <summary>Returns the user the bearer token belongs to, with roles and projects (a quick way to check a token works).</summary>
     [HttpGet("me")]
     [ProducesResponseType<ApiResponse<CurrentUserResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse>(StatusCodes.Status401Unauthorized)]
@@ -63,7 +54,9 @@ public sealed class AuthController(ISender sender) : ApiControllerBase
             .Distinct()
             .ToList();
 
-        var response = new CurrentUserResponse(currentUser.UserId ?? string.Empty, currentUser.UserName, roles);
+        var projects = User.FindAll(ProjectAccess.ClaimType).Select(claim => claim.Value).Distinct().ToList();
+
+        var response = new CurrentUserResponse(currentUser.UserId ?? string.Empty, currentUser.UserName, roles, projects);
         return Ok(ApiResponse<CurrentUserResponse>.Ok(response));
     }
 }

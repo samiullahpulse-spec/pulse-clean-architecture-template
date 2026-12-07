@@ -47,7 +47,7 @@ a { color: var(--accent); }
 .topbar .brand { font-weight: 600; color: var(--text); text-decoration: none; margin-right: auto; }
 .topbar .user { color: var(--muted); }
 
-main { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+main { max-width: 880px; margin: 2rem auto; padding: 0 1rem; }
 
 .card {
     background: var(--surface);
@@ -107,3 +107,14 @@ dd { margin: 0; overflow-wrap: anywhere; }
 }
 
 #blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: 0.75rem; top: 0.5rem; }
+
+.search { display: flex; gap: 0.5rem; align-items: center; }
+.search input { flex: 1; }
+.search button { margin-top: 0; }
+
+.table-wrap { overflow-x: auto; margin-top: 1rem; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.5rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 500; }
+td.center, th.center { text-align: center; }
+input[type="checkbox"] { width: auto; }

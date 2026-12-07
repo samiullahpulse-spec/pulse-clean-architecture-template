@@ -111,14 +111,12 @@ public static class DependencyInjection
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
 
-        services.AddOptions<RegistrationOptions>()
-            .Bind(configuration.GetSection(RegistrationOptions.SectionName))
+        services.AddOptions<ProjectAccessOptions>()
+            .Bind(configuration.GetSection(ProjectAccessOptions.SectionName))
             .Validate(
-                options => options.UserTypes.All(type =>
-                    !string.IsNullOrWhiteSpace(type) &&
-                    !Roles.All.Contains(type, StringComparer.OrdinalIgnoreCase)),
-                "Registration:UserTypes must not contain empty values or built-in roles (Administrator, User): " +
-                "anyone could register with them.")
+                options => options.Projects.All(project => !string.IsNullOrWhiteSpace(project)) &&
+                           options.Projects.Distinct(StringComparer.OrdinalIgnoreCase).Count() == options.Projects.Length,
+                "ProjectAccess:Projects must not contain empty or duplicate names.")
             .ValidateOnStart();
 
         services.AddScoped<IIdentityService, IdentityService>();

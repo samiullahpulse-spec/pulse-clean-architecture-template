@@ -9,6 +9,7 @@
         <Authorized>
             <p>Signed in as <strong>@context.User.Identity?.Name</strong>.</p>
             <p>Your roles: @string.Join(", ", context.User.FindAll("role").Select(claim => claim.Value))</p>
+            <p>Your projects: @(string.Join(", ", context.User.FindAll("project").Select(claim => claim.Value)) is { Length: > 0 } list ? list : "none yet")</p>
             <a class="button" href="profile">View profile</a>
         </Authorized>
         <NotAuthorized>

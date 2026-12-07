@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using MyProject.Application.Common.Interfaces;
 using MyProject.Application.Common.Models;
+using MyProject.Application.Common.Security;
 
 namespace MyProject.Infrastructure.Identity;
 
@@ -30,6 +31,7 @@ public sealed class JwtTokenService(IOptions<JwtOptions> options, TimeProvider t
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
         claims.AddRange(user.Roles.Select(role => new Claim(RoleClaimType, role)));
+        claims.AddRange(user.Projects.Select(project => new Claim(ProjectAccess.ClaimType, project)));
 
         var descriptor = new SecurityTokenDescriptor
         {

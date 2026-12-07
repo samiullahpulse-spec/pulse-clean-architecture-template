@@ -39,6 +39,20 @@ public static class ServiceCollectionExtensions
                 .RequireAuthenticatedUser()
                 .RequireRole(Roles.Administrator));
 
+        // One policy per configured project ("Project:QC", ...): users assigned to the project, or administrators.
+        services.AddOptions<AuthorizationOptions>()
+            .Configure<IOptions<ProjectAccessOptions>>((authorization, projects) =>
+            {
+                foreach (var project in projects.Value.Projects)
+                {
+                    authorization.AddPolicy(ProjectAccess.PolicyFor(project), policy => policy
+                        .RequireAuthenticatedUser()
+                        .RequireAssertion(context =>
+                            context.User.IsInRole(Roles.Administrator) ||
+                            context.User.HasClaim(ProjectAccess.ClaimType, project)));
+                }
+            });
+
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, ApiAuthorizationResultHandler>();
 
         services.AddCorsFromConfiguration(configuration);

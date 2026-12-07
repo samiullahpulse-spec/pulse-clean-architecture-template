@@ -12,13 +12,24 @@ public sealed class ApiClient(HttpClient http)
     public Task<ApiResult<RegisterResponse>> RegisterAsync(RegisterRequest request) =>
         SendAsync<RegisterResponse>(HttpMethod.Post, "api/v1/auth/register", request);
 
-    public Task<ApiResult<string[]>> GetUserTypesAsync() =>
-        SendAsync<string[]>(HttpMethod.Get, "api/v1/auth/user-types");
-
     public Task<ApiResult<CurrentUser>> GetCurrentUserAsync() =>
         SendAsync<CurrentUser>(HttpMethod.Get, "api/v1/auth/me");
 
-    private async Task<ApiResult<T>> SendAsync<T>(HttpMethod method, string uri, object? body = null)
+    public Task<ApiResult<string[]>> GetProjectsAsync() =>
+        SendAsync<string[]>(HttpMethod.Get, "api/v1/projects");
+
+    // ---- Administration (Administrator role) ----
+
+    public Task<ApiResult<UserSummary[]>> GetUsersAsync(string? search) =>
+        SendAsync<UserSummary[]>(HttpMethod.Get, $"api/v1/users?search={Uri.EscapeDataString(search ?? string.Empty)}");
+
+    public Task<ApiResult<string>> SetProjectAccessAsync(string userId, string project, bool hasAccess) =>
+        SendAsync<string>(
+            hasAccess ? HttpMethod.Put : HttpMethod.Delete,
+            $"api/v1/users/{Uri.EscapeDataString(userId)}/projects/{Uri.EscapeDataString(project)}",
+            requireData: false);
+
+    private async Task<ApiResult<T>> SendAsync<T>(HttpMethod method, string uri, object? body = null, bool requireData = true)
     {
         try
         {
@@ -31,9 +42,18 @@ public sealed class ApiClient(HttpClient http)
             using var response = await http.SendAsync(request);
             var envelope = await ReadEnvelopeAsync<T>(response);
 
-            if (response.IsSuccessStatusCode && envelope is { Success: true, Data: not null })
+            if (response.IsSuccessStatusCode && envelope is { Success: true })
             {
-                return ApiResult<T>.Ok(envelope.Data);
+                if (envelope.Data is not null)
+                {
+                    return ApiResult<T>.Ok(envelope.Data);
+                }
+
+                if (!requireData)
+                {
+                    // Commands answer with a message only.
+                    return new ApiResult<T>(true, default, null);
+                }
             }
 
             return ApiResult<T>.Fail(DescribeError(response.StatusCode, envelope));

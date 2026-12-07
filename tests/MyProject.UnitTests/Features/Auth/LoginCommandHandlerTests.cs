@@ -13,7 +13,7 @@ public sealed class LoginCommandHandlerTests
     [Fact]
     public async Task Valid_credentials_return_bearer_token()
     {
-        var user = new AuthenticatedUser("u1", "a@b.test", "a@b.test", ["User"]);
+        var user = new AuthenticatedUser("u1", "a@b.test", "a@b.test", ["User"], ["QC"]);
         var expires = new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         _identity.Setup(i => i.ValidateCredentialsAsync("a@b.test", "pw", It.IsAny<CancellationToken>())).ReturnsAsync(user);
         _tokens.Setup(t => t.CreateAccessToken(user)).Returns(new AccessToken("jwt", expires));

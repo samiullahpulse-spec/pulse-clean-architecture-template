@@ -24,6 +24,8 @@
             <dd>@user.UserName</dd>
             <dt>Roles</dt>
             <dd>@string.Join(", ", user.Roles)</dd>
+            <dt>Projects</dt>
+            <dd>@(user.Projects.Count == 0 ? "None yet (an administrator assigns projects)" : string.Join(", ", user.Projects))</dd>
         </dl>
         <p class="muted">Loaded from <code>GET /api/v1/auth/me</code>, which proves the API accepts your token.</p>
     }

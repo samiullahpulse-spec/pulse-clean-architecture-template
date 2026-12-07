@@ -19,9 +19,11 @@ public sealed record AuthResponse(string AccessToken, string TokenType, DateTime
 
 public sealed record RegisterResponse(string UserId);
 
-public sealed record CurrentUser(string UserId, string? UserName, IReadOnlyList<string> Roles);
+public sealed record CurrentUser(string UserId, string? UserName, IReadOnlyList<string> Roles, IReadOnlyList<string> Projects);
 
-public sealed record RegisterRequest(string Email, string Password, string? FullName, string? UserType);
+public sealed record RegisterRequest(string Email, string Password, string? FullName);
+
+public sealed record UserSummary(string Id, string Email, string? FullName, IReadOnlyList<string> Roles, IReadOnlyList<string> Projects);
 
 /// <summary>Result of an API call: the data, or a message to show the user.</summary>
 public sealed record ApiResult<T>(bool Succeeded, T? Data, string? Error)

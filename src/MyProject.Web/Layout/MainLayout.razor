@@ -6,6 +6,9 @@
     <a class="brand" href="">MyProject</a>
     <AuthorizeView>
         <Authorized>
+            <AuthorizeView Roles="Administrator" Context="admin">
+                <a href="users">Users</a>
+            </AuthorizeView>
             <a href="profile">Profile</a>
             <span class="user">@context.User.Identity?.Name</span>
             <button class="link" @onclick="SignOutAsync">Sign out</button>

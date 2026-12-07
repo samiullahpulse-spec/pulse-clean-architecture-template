@@ -1,0 +1,129 @@
+@page "/users"
+@attribute [Authorize(Roles = "Administrator")]
+@inject ApiClient Api
+
+<PageTitle>Users</PageTitle>
+
+<h1>Users</h1>
+
+<div class="card">
+    <form class="search" @onsubmit="LoadUsersAsync">
+        <input type="search" placeholder="Search by email or name" aria-label="Search users" @bind="search" />
+        <button type="submit">Search</button>
+    </form>
+
+    @if (error is not null)
+    {
+        <p class="error">@error</p>
+    }
+
+    @if (message is not null)
+    {
+        <p class="success">@message</p>
+    }
+
+    @if (users is null)
+    {
+        <p class="loading">Loading…</p>
+    }
+    else if (users.Count == 0)
+    {
+        <p class="muted">No users found.</p>
+    }
+    else
+    {
+        @if (projects.Length == 0)
+        {
+            <p class="muted">No projects are configured. Add them to <code>ProjectAccess:Projects</code> in the API's appsettings.json.</p>
+        }
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Roles</th>
+                        @foreach (var project in projects)
+                        {
+                            <th>@project</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in users)
+                    {
+                        <tr>
+                            <td>
+                                <div>@user.Email</div>
+                                @if (!string.IsNullOrEmpty(user.FullName))
+                                {
+                                    <div class="muted">@user.FullName</div>
+                                }
+                            </td>
+                            <td>@string.Join(", ", user.Roles)</td>
+                            @foreach (var project in projects)
+                            {
+                                <td class="center">
+                                    <input type="checkbox"
+                                           aria-label="@($"{project} access for {user.Email}")"
+                                           checked="@user.Projects.Contains(project)"
+                                           disabled="@busy"
+                                           @onchange="e => SetAccessAsync(user, project, (bool)e.Value!)" />
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="muted">Changes apply when the user next signs in.</p>
+    }
+</div>
+
+@code {
+    private List<UserSummary>? users;
+    private string[] projects = [];
+    private string? search;
+    private string? error;
+    private string? message;
+    private bool busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var projectResult = await Api.GetProjectsAsync();
+        projects = projectResult.Data ?? [];
+        error = projectResult.Error;
+
+        await LoadUsersAsync();
+    }
+
+    private async Task LoadUsersAsync()
+    {
+        var result = await Api.GetUsersAsync(search);
+        users = result.Data?.ToList() ?? [];
+        error ??= result.Error;
+    }
+
+    private async Task SetAccessAsync(UserSummary user, string project, bool hasAccess)
+    {
+        busy = true;
+        error = null;
+        message = null;
+
+        var result = await Api.SetProjectAccessAsync(user.Id, project, hasAccess);
+        if (result.Succeeded)
+        {
+            var updated = hasAccess
+                ? user.Projects.Append(project).Distinct().Order().ToList()
+                : user.Projects.Where(p => p != project).ToList();
+            users![users.IndexOf(user)] = user with { Projects = updated };
+            message = $"{(hasAccess ? "Gave" : "Removed")} {project} access {(hasAccess ? "to" : "from")} {user.Email}.";
+        }
+        else
+        {
+            error = result.Error;
+        }
+
+        busy = false;
+    }
+}

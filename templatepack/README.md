@@ -31,8 +31,8 @@ dotnet test
 
 | Option | Default | Description |
 |---|---|---|
-| `-n, --name` | current folder name | Project/namespace name, e.g. `Acme.Orders` |
-| `--company` | `MyCompany` | Solution file name (`<Company>.Template.sln`) and assembly metadata |
+| `-n, --name` | current folder name | Project/namespace name, e.g. `Acme.Orders`. Characters not allowed in C# names (such as `-`) become `_`, so `My-App` gives `My_App` |
+| `--company` | `MyCompany` | Assembly `Company` metadata |
 | `--http-port` | `5080` | HTTP port of the launch profile |
 | `--https-port` | `7080` | HTTPS port of the launch profile |
 | `--include-sample` | `false` | Adds a sample Product CRUD feature (with migration and tests) as a worked example |

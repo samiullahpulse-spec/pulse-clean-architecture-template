@@ -16,17 +16,17 @@ jobs:
         with:
           global-json-file: global.json
       - name: Build
-        run: dotnet build MyCompany.Template.sln -c Release
+        run: dotnet build MyProject.sln -c Release
       - name: Test
-        run: dotnet test MyCompany.Template.sln -c Release --no-build
+        run: dotnet test MyProject.sln -c Release --no-build
       - name: Pack template
         run: dotnet pack templatepack/Pulse.CleanArchitecture.Templates.csproj -c Release -o nupkg
       - name: Install template and generate a sample project
         run: |
           dotnet new install ./nupkg/*.nupkg
           mkdir -p /tmp/gen && cd /tmp/gen
-          dotnet new pulse-api -n Sample.Generated
-          dotnet build Sample.Generated -c Release
+          dotnet new pulse-api -n Sample-Generated
+          dotnet build Sample-Generated -c Release
           dotnet new pulse-api -n Sample.WithDemo --include-sample
           dotnet test Sample.WithDemo -c Release
 

@@ -11,19 +11,43 @@
     "language": "C#",
     "type": "solution"
   },
-  "sourceName": "MyProject",
   "preferNameDirectory": true,
   "guids": [
     "0b6f1b4e-5d0a-4c7e-9a43-2f6d8c1e7a90"
   ],
+  "forms": {
+    "safeName": {
+      "identifier": "safe_namespace"
+    },
+    "lowerCase": {
+      "identifier": "lowerCase"
+    },
+    "safeNameLower": {
+      "identifier": "chain",
+      "steps": [ "safeName", "lowerCase" ]
+    }
+  },
   "symbols": {
+    "ProjectName": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "safeName",
+      "replaces": "MyProject",
+      "fileRename": "MyProject",
+      "description": "-n turned into a valid C# namespace (e.g. My-App -> My_App), used for code, file and folder names so they always match."
+    },
+    "ProjectNameLower": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "safeNameLower",
+      "replaces": "myproject"
+    },
     "Company": {
       "type": "parameter",
       "datatype": "text",
-      "description": "Company name used in the solution file name and assembly metadata.",
+      "description": "Company name used in assembly metadata.",
       "defaultValue": "MyCompany",
-      "replaces": "MyCompany",
-      "fileRename": "MyCompany"
+      "replaces": "MyCompany"
     },
     "HttpPort": {
       "type": "parameter",

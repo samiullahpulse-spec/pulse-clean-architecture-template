@@ -633,8 +633,8 @@ dotnet test
 
 | Parameter | Default | Effect |
 |---|---|---|
-| `-n, --name` | folder name | Replaces `MyProject` everywhere: project/folder/file names, namespaces, DB name, log file name, Swagger title, JWT issuer |
-| `--company` | `MyCompany` | Solution file name (`<Company>.Template.sln`) and assembly `Company` metadata |
+| `-n, --name` | folder name | Replaces `MyProject` everywhere: solution/project/folder/file names, namespaces, DB name, log file name, Swagger title, JWT issuer. Characters not allowed in C# names (such as `-`) become `_` (`My-App` gives `My_App`) |
+| `--company` | `MyCompany` | Assembly `Company` metadata |
 | `--http-port` / `--https-port` | `5080` / `7080` | Launch profile ports |
 | `--include-sample` | `false` | Adds the sample `Product` feature: entity, commands/queries, controller, `Products` table in the initial migration, and its unit/integration tests |
 

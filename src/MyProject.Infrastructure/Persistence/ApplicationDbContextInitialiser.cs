@@ -29,6 +29,7 @@ public sealed class ApplicationDbContextInitialiser(
     UserManager<ApplicationUser> userManager,
     IOptions<DatabaseOptions> databaseOptions,
     IOptions<SeedOptions> seedOptions,
+    IOptions<RegistrationOptions> registrationOptions,
     ILogger<ApplicationDbContextInitialiser> logger)
 {
     public async Task InitialiseAsync(CancellationToken cancellationToken = default)
@@ -59,7 +60,7 @@ public sealed class ApplicationDbContextInitialiser(
             return;
         }
 
-        foreach (var role in Roles.All)
+        foreach (var role in Roles.All.Concat(registrationOptions.Value.UserTypes))
         {
             if (!await roleManager.RoleExistsAsync(role))
             {

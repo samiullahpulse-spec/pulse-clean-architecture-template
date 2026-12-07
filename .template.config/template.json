@@ -73,6 +73,32 @@
       "defaultValue": "false",
       "description": "Include the sample Product feature (entity, CQRS commands/queries, controller, migration and tests)."
     },
+    "Frontend": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Add a Blazor WebAssembly frontend (sign in, register, profile) that calls the API."
+    },
+    "UserTypes": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "",
+      "description": "Comma-separated user types chosen at registration, e.g. \"RodMain,QC,LDA\". Each becomes a role. Empty = no user type."
+    },
+    "UserTypesJson": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "UserTypes",
+        "steps": [
+          { "regex": "^\\s+|\\s+$", "replacement": "" },
+          { "regex": "\\s*,\\s*", "replacement": "\", \"" },
+          { "regex": "^(.+)$", "replacement": "\"UserTypes\": [ \"$1\" ]" },
+          { "regex": "^$", "replacement": "\"UserTypes\": []" }
+        ]
+      },
+      "replaces": "\"UserTypes\": []"
+    },
     "TemplateSource": {
       "type": "computed",
       "value": "(false)"
@@ -117,11 +143,38 @@
             "tests/MyProject.IntegrationTests/Persistence/GetProductsQueryHandlerTests.cs",
             "tests/MyProject.IntegrationTests/Persistence/RepositoryTests.cs"
           ]
+        },
+        {
+          "condition": "(!Frontend)",
+          "exclude": [
+            "src/MyProject.Web/**",
+            "MyProject.slnLaunch"
+          ]
         }
       ]
     }
   ],
+  "primaryOutputs": [
+    {
+      "condition": "(Frontend)",
+      "path": "src/MyProject.Web/MyProject.Web.csproj"
+    }
+  ],
   "postActions": [
+    {
+      "condition": "(Frontend)",
+      "description": "Adds the Blazor WebAssembly frontend to the solution.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet sln add src/MyProject.Web/MyProject.Web.csproj --solution-folder src'."
+        }
+      ],
+      "actionId": "D396686C-DE0E-4DE6-906D-291CD29FC5DE",
+      "args": {
+        "solutionFolder": "src"
+      },
+      "continueOnError": true
+    },
     {
       "condition": "(OS == \"Windows_NT\")",
       "description": "Picks a free LocalDB database name (MyProjectDb, MyProjectDb1, ...) and stores a development JWT key in user-secrets.",

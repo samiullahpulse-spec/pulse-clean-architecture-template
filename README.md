@@ -57,6 +57,20 @@ with no business entities. Add `--include-sample` to also get the sample **Produ
 dotnet new pulse-api -n YourProjectName --include-sample
 ```
 
+**Blazor frontend and user types.** `--frontend` adds a Blazor WebAssembly app (`src/YourProjectName.Web`)
+with sign in, registration, profile and sign out. `--user-types` adds a **User type** choice to registration;
+each type becomes a role (use `[Authorize(Roles = "QC")]` in the API, `<AuthorizeView Roles="QC">` in Blazor):
+
+```bash
+dotnet new pulse-api -n YourProjectName --frontend --user-types "RodMain,QC,LDA" --allow-scripts yes
+```
+
+In Visual Studio pick the **API + Web** launch profile (next to the Start button) to run both, then open
+<https://localhost:7090>. The frontend reads the API address from `src/YourProjectName.Web/wwwroot/appsettings.json`,
+and the API allows the frontend's origin in `Cors:AllowedOrigins` (`appsettings.Development.json`).
+Change the user types later in `appsettings.json` → `Registration:UserTypes` (they must not be
+`Administrator` or `User`, which the app refuses at startup so nobody can register as an admin).
+
 Other options: `--company Acme`, `--http-port 5000`, `--https-port 7000`. Then follow the
 [Quick start](#1-quick-start) to set the JWT key and run it. See
 [§13](#13-creating-a-new-project-from-the-template) for all options.
@@ -649,6 +663,9 @@ dotnet test
 | `--company` | `MyCompany` | Assembly `Company` metadata |
 | `--http-port` / `--https-port` | `5080` / `7080` | Launch profile ports |
 | `--include-sample` | `false` | Adds the sample `Product` feature: entity, commands/queries, controller, `Products` table in the initial migration, and its unit/integration tests |
+| `--frontend` | `false` | Adds `src/<Name>.Web`, a Blazor WebAssembly app (sign in, register, profile) and an **API + Web** Visual Studio launch profile |
+| `--user-types` | (none) | Comma-separated user types picked at registration, e.g. `"RodMain,QC,LDA"`. Each becomes a role. Stored in `Registration:UserTypes` |
+| `--allow-scripts yes` | prompt | Runs `setup-dev.ps1` (Windows): free LocalDB name + JWT key in user-secrets |
 
 A fresh `UserSecretsId` is generated for each project. Manage templates with
 `dotnet new list pulse`, `dotnet new uninstall Pulse.CleanArchitecture.Templates`

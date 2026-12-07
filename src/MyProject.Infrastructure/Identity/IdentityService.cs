@@ -6,14 +6,33 @@ using MyProject.Application.Common.Security;
 namespace MyProject.Infrastructure.Identity;
 
 /// <summary>ASP.NET Core Identity implementation of <see cref="IIdentityService"/>.</summary>
-public sealed class IdentityService(UserManager<ApplicationUser> userManager) : IIdentityService
+public sealed class IdentityService(
+    UserManager<ApplicationUser> userManager,
+    RoleManager<IdentityRole> roleManager) : IIdentityService
 {
     public async Task<(Result Result, string? UserId)> CreateUserAsync(
         string email,
         string password,
         string? fullName,
+        string? userType,
         CancellationToken cancellationToken = default)
     {
+        List<string> roles = [Roles.User];
+        if (!string.IsNullOrWhiteSpace(userType))
+        {
+            // User-type roles are normally seeded at startup; create on demand if seeding is off.
+            if (!await roleManager.RoleExistsAsync(userType))
+            {
+                var roleCreated = await roleManager.CreateAsync(new IdentityRole(userType));
+                if (!roleCreated.Succeeded)
+                {
+                    return (roleCreated.ToApplicationResult(), null);
+                }
+            }
+
+            roles.Add(userType);
+        }
+
         var user = new ApplicationUser
         {
             UserName = email,
@@ -27,7 +46,7 @@ public sealed class IdentityService(UserManager<ApplicationUser> userManager) : 
             return (created.ToApplicationResult(), null);
         }
 
-        var roleAssigned = await userManager.AddToRoleAsync(user, Roles.User);
+        var roleAssigned = await userManager.AddToRolesAsync(user, roles);
 
         return (roleAssigned.ToApplicationResult(), roleAssigned.Succeeded ? user.Id : null);
     }

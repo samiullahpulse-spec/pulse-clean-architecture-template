@@ -2,8 +2,10 @@ using Asp.Versioning;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using MyProject.Application.Common.Interfaces;
 using MyProject.Application.Common.Models;
+using MyProject.Application.Common.Security;
 using MyProject.Application.DTOs.Auth;
 using MyProject.Application.Features.Auth.Commands.Login;
 using MyProject.Application.Features.Auth.Commands.Register;
@@ -40,6 +42,14 @@ public sealed class AuthController(ISender sender) : ApiControllerBase
         var result = await sender.Send(command, cancellationToken);
         return Ok(ApiResponse<AuthResponse>.Ok(result));
     }
+
+    /// <summary>User types a person can choose when registering (empty when user types are not used).</summary>
+    [HttpGet("user-types")]
+    [AllowAnonymous]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<string>>>(StatusCodes.Status200OK)]
+    public ActionResult<ApiResponse<IReadOnlyList<string>>> UserTypes(
+        [FromServices] IOptions<RegistrationOptions> registrationOptions) =>
+        Ok(ApiResponse<IReadOnlyList<string>>.Ok(registrationOptions.Value.UserTypes));
 
     /// <summary>Returns the user the bearer token belongs to (a quick way to check a token works).</summary>
     [HttpGet("me")]

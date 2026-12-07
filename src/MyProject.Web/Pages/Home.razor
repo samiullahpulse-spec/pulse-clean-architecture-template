@@ -1,0 +1,20 @@
+@page "/"
+
+<PageTitle>MyProject</PageTitle>
+
+<h1>MyProject</h1>
+
+<div class="card">
+    <AuthorizeView>
+        <Authorized>
+            <p>Signed in as <strong>@context.User.Identity?.Name</strong>.</p>
+            <p>Your roles: @string.Join(", ", context.User.FindAll("role").Select(claim => claim.Value))</p>
+            <a class="button" href="profile">View profile</a>
+        </Authorized>
+        <NotAuthorized>
+            <p>Welcome. Sign in or create an account to continue.</p>
+            <a class="button" href="login">Sign in</a>
+            <a class="button" href="register">Register</a>
+        </NotAuthorized>
+    </AuthorizeView>
+</div>

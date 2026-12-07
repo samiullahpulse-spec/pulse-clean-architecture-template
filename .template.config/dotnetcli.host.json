@@ -16,6 +16,14 @@
     "IncludeSample": {
       "longName": "include-sample",
       "shortName": ""
+    },
+    "Frontend": {
+      "longName": "frontend",
+      "shortName": ""
+    },
+    "UserTypes": {
+      "longName": "user-types",
+      "shortName": ""
     }
   }
 }

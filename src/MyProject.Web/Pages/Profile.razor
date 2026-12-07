@@ -1,0 +1,42 @@
+@page "/profile"
+@attribute [Authorize]
+@inject ApiClient Api
+
+<PageTitle>Profile</PageTitle>
+
+<h1>Profile</h1>
+
+<div class="card">
+    @if (error is not null)
+    {
+        <p class="error">@error</p>
+    }
+    else if (user is null)
+    {
+        <p class="loading">Loading…</p>
+    }
+    else
+    {
+        <dl>
+            <dt>User id</dt>
+            <dd>@user.UserId</dd>
+            <dt>User name</dt>
+            <dd>@user.UserName</dd>
+            <dt>Roles</dt>
+            <dd>@string.Join(", ", user.Roles)</dd>
+        </dl>
+        <p class="muted">Loaded from <code>GET /api/v1/auth/me</code>, which proves the API accepts your token.</p>
+    }
+</div>
+
+@code {
+    private CurrentUser? user;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await Api.GetCurrentUserAsync();
+        user = result.Data;
+        error = result.Error;
+    }
+}

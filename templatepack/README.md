@@ -36,6 +36,8 @@ dotnet test
 | `--http-port` | `5080` | HTTP port of the launch profile |
 | `--https-port` | `7080` | HTTPS port of the launch profile |
 | `--include-sample` | `false` | Adds a sample Product CRUD feature (with migration and tests) as a worked example |
+| `--frontend` | `false` | Adds a Blazor WebAssembly frontend (sign in, register, profile) that calls the API |
+| `--user-types` | (none) | User types picked at registration, e.g. `"RodMain,QC,LDA"`. Each becomes a role |
 
 Projects are clean by default: authentication, users and the reusable building blocks, with no business entities.
 

@@ -1,0 +1,78 @@
+@page "/login"
+@inject ApiClient Api
+@inject JwtAuthenticationStateProvider Auth
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in</PageTitle>
+
+<h1>Sign in</h1>
+
+<div class="card">
+    @if (Registered)
+    {
+        <p class="success">Account created. Sign in with your new password.</p>
+    }
+
+    <EditForm Model="model" OnValidSubmit="SignInAsync">
+        <DataAnnotationsValidator />
+
+        <label for="email">Email</label>
+        <InputText id="email" type="email" autocomplete="username" @bind-Value="model.Email" />
+        <ValidationMessage For="() => model.Email" />
+
+        <label for="password">Password</label>
+        <InputText id="password" type="password" autocomplete="current-password" @bind-Value="model.Password" />
+        <ValidationMessage For="() => model.Password" />
+
+        @if (error is not null)
+        {
+            <p class="error">@error</p>
+        }
+
+        <button type="submit" disabled="@busy">@(busy ? "Signing in…" : "Sign in")</button>
+    </EditForm>
+
+    <p class="muted">No account yet? <a href="register">Register</a></p>
+</div>
+
+@code {
+    private readonly LoginModel model = new();
+    private string? error;
+    private bool busy;
+
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool Registered { get; set; }
+
+    private async Task SignInAsync()
+    {
+        busy = true;
+        error = null;
+
+        var result = await Api.LoginAsync(model.Email, model.Password);
+        if (result.Succeeded)
+        {
+            await Auth.SignInAsync(result.Data!.AccessToken);
+            Navigation.NavigateTo(IsLocal(ReturnUrl) ? ReturnUrl! : "");
+            return;
+        }
+
+        error = result.Error;
+        busy = false;
+    }
+
+    // Only follow relative return URLs (no open redirects).
+    private static bool IsLocal(string? url) =>
+        !string.IsNullOrEmpty(url) && !url.Contains("://", StringComparison.Ordinal) && !url.StartsWith("//", StringComparison.Ordinal);
+
+    private sealed class LoginModel
+    {
+        [Required, EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
+    }
+}

@@ -10,6 +10,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using MyProject.Application.Common.Interfaces;
+using MyProject.Application.Common.Security;
 using MyProject.Domain.Interfaces;
 using MyProject.Infrastructure.Identity;
 using MyProject.Infrastructure.Persistence;
@@ -109,6 +110,16 @@ public static class DependencyInjection
             })
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
+
+        services.AddOptions<RegistrationOptions>()
+            .Bind(configuration.GetSection(RegistrationOptions.SectionName))
+            .Validate(
+                options => options.UserTypes.All(type =>
+                    !string.IsNullOrWhiteSpace(type) &&
+                    !Roles.All.Contains(type, StringComparer.OrdinalIgnoreCase)),
+                "Registration:UserTypes must not contain empty values or built-in roles (Administrator, User): " +
+                "anyone could register with them.")
+            .ValidateOnStart();
 
         services.AddScoped<IIdentityService, IdentityService>();
         services.AddSingleton<ITokenService, JwtTokenService>();

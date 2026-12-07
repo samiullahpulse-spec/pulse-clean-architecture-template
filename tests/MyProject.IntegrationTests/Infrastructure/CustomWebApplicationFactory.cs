@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using MyProject.Application.Common.Security;
 using MyProject.Infrastructure.Persistence.Context;
 
 namespace MyProject.IntegrationTests.Infrastructure;
@@ -21,10 +22,13 @@ namespace MyProject.IntegrationTests.Infrastructure;
 /// <item>a header-driven test authentication scheme next to the real JWT bearer scheme.</item>
 /// </list>
 /// </summary>
-public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
+public class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
     public const string TestJwtSigningKey = "integration-tests-only-signing-key-0123456789";
     private const string TestOrJwtScheme = "TestOrJwt";
+
+    /// <summary>User types offered at registration in these tests (none by default).</summary>
+    protected virtual string[] UserTypes => [];
 
     private readonly string _connectionString = $"DataSource=file:{Guid.NewGuid():N}?mode=memory&cache=shared";
 
@@ -46,6 +50,12 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         builder.UseSetting("Database:InitializationStrategy", "EnsureCreated");
         builder.UseSetting("Database:MaxRetryCount", "0");
         builder.UseSetting("Serilog:MinimumLevel:Default", "Warning");
+
+        builder.ConfigureTestServices(services =>
+        {
+            // Tests decide the user types themselves, whatever appsettings.json says.
+            services.PostConfigure<RegistrationOptions>(options => options.UserTypes = UserTypes);
+        });
 
         builder.ConfigureTestServices(services =>
         {

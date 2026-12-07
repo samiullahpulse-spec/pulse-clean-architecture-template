@@ -4,8 +4,17 @@ A `dotnet new` template for a production-ready ASP.NET Core (.NET 10) Web API bu
 
 ## Install
 
+Requires the .NET 10 SDK. Run in cmd, PowerShell or any terminal:
+
 ```
 dotnet new install Pulse.CleanArchitecture.Templates
+```
+
+Or install from the GitHub source:
+
+```
+git clone https://github.com/samiullahpulse-spec/pulse-clean-architecture-template.git
+dotnet new install ./pulse-clean-architecture-template
 ```
 
 ## Create a project

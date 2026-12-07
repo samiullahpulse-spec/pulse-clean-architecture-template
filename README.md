@@ -14,6 +14,36 @@ checks, tests), so a new project starts with business features instead of infras
 | **API** | URL versioning, Swagger/OpenAPI, standard response envelope, health checks |
 | **Tests** | xUnit, Moq, FluentAssertions, WebApplicationFactory + in-memory SQLite |
 
+## Install the template and create your project
+
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download). Run these in cmd, PowerShell or any terminal.
+
+**Option A: from NuGet** (the simplest way):
+
+```bash
+dotnet new install Pulse.CleanArchitecture.Templates
+```
+
+**Option B: from GitHub source:**
+
+```bash
+git clone https://github.com/samiullahpulse-spec/pulse-clean-architecture-template.git
+dotnet new install ./pulse-clean-architecture-template
+```
+
+**Create a project with your own name:**
+
+```bash
+dotnet new pulse-api -n YourProjectName
+cd YourProjectName
+dotnet tool restore
+dotnet build
+```
+
+Optional: `--company Acme`, `--http-port 5000`, `--https-port 7000`. For example,
+`dotnet new pulse-api -n Acme.Orders --company Acme`. Then follow the [Quick start](#1-quick-start)
+to set the JWT key and run it. See [§13](#13-creating-a-new-project-from-the-template) for all options.
+
 ---
 
 ## Contents
@@ -559,12 +589,17 @@ dotnet new install Pulse.CleanArchitecture.Templates
 dotnet new pulse-api -n Acme.Orders
 ```
 
-**Install from source** (to try template changes before publishing):
+**Install from GitHub source:**
+
+```bash
+git clone https://github.com/samiullahpulse-spec/pulse-clean-architecture-template.git
+dotnet new install ./pulse-clean-architecture-template
+```
+
+**Install from a local checkout** (to try template changes before publishing):
 
 ```bash
 templatepack\install-local.cmd          # packs to ./nupkg and installs it
-# or, without packing:
-dotnet new install ./path/to/this/repository
 ```
 
 **Publish a new version** (bump `<Version>` in `templatepack/Pulse.CleanArchitecture.Templates.csproj` first):

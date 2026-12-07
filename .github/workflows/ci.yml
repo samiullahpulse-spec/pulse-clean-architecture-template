@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build MyCompany.Template.sln -c Release
+      - name: Test
+        run: dotnet test MyCompany.Template.sln -c Release --no-build
+      - name: Pack template
+        run: dotnet pack templatepack/Pulse.CleanArchitecture.Templates.csproj -c Release -o nupkg
+      - name: Install template and generate a sample project
+        run: |
+          dotnet new install ./nupkg/*.nupkg
+          mkdir -p /tmp/gen && cd /tmp/gen
+          dotnet new pulse-api -n Sample.Generated
+          dotnet build Sample.Generated -c Release
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Pack
+        run: dotnet pack templatepack/Pulse.CleanArchitecture.Templates.csproj -c Release -o nupkg -p:Version=${GITHUB_REF_NAME#v}
+      - name: Push to nuget.org
+        run: dotnet nuget push "nupkg/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

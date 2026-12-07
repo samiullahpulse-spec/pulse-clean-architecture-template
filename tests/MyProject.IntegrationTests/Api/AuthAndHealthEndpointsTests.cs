@@ -2,10 +2,8 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using MyProject.Application.DTOs.Auth;
-using MyProject.Application.DTOs.Products;
 using MyProject.Application.Features.Auth.Commands.Login;
 using MyProject.Application.Features.Auth.Commands.Register;
-using MyProject.Application.Features.Products.Commands.CreateProduct;
 using MyProject.IntegrationTests.Infrastructure;
 
 namespace MyProject.IntegrationTests.Api;
@@ -34,13 +32,32 @@ public sealed class AuthAndHealthEndpointsTests(CustomWebApplicationFactory fact
 
         // The real JWT bearer handler validates the token (no test headers on this client).
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token.AccessToken);
-        var create = await client.PostAsJsonAsync(
-            "/api/v1/products",
-            new CreateProductCommand("Token Desk", null, TestHelpers.UniqueSku(), 1m, 1));
+        var me = await client.GetAsync("/api/v1/auth/me");
 
-        create.StatusCode.Should().Be(HttpStatusCode.Created);
-        (await create.ReadApiResponseAsync<ProductDto>()).Data.Should().NotBeNull();
-        userId.Should().NotBeNullOrWhiteSpace();
+        me.StatusCode.Should().Be(HttpStatusCode.OK);
+        var currentUser = (await me.ReadApiResponseAsync<CurrentUserResponse>()).Data!;
+        currentUser.UserId.Should().Be(userId);
+        currentUser.UserName.Should().Be(email);
+        currentUser.Roles.Should().Contain("User");
+    }
+
+    [Fact]
+    public async Task Me_returns_the_callers_id_and_roles()
+    {
+        var response = await factory.CreateAdminClient().GetAsync("/api/v1/auth/me");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var currentUser = (await response.ReadApiResponseAsync<CurrentUserResponse>()).Data!;
+        currentUser.UserId.Should().NotBeNullOrWhiteSpace();
+        currentUser.Roles.Should().BeEquivalentTo("Administrator", "User");
+    }
+
+    [Fact]
+    public async Task Me_without_a_token_returns_401()
+    {
+        var response = await factory.CreateAnonymousClient().GetAsync("/api/v1/auth/me");
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
     [Fact]
@@ -77,9 +94,7 @@ public sealed class AuthAndHealthEndpointsTests(CustomWebApplicationFactory fact
         var client = factory.CreateAnonymousClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "eyJhbGciOiJIUzI1NiJ9.e30.invalid");
 
-        var response = await client.PostAsJsonAsync(
-            "/api/v1/products",
-            new CreateProductCommand("x", null, TestHelpers.UniqueSku(), 1m, 1));
+        var response = await client.GetAsync("/api/v1/auth/me");
 
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }

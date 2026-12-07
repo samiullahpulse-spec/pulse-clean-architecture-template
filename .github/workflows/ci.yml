@@ -27,6 +27,8 @@ jobs:
           mkdir -p /tmp/gen && cd /tmp/gen
           dotnet new pulse-api -n Sample.Generated
           dotnet build Sample.Generated -c Release
+          dotnet new pulse-api -n Sample.WithDemo --include-sample
+          dotnet test Sample.WithDemo -c Release
 
   publish:
     needs: build

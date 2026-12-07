@@ -24,4 +24,10 @@
     <Product>MyProject</Product>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
+  <!--#if (TemplateSource)-->
+  <!-- Template repository only: compiles the optional sample feature (removed from generated projects). -->
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);IncludeSample</DefineConstants>
+  </PropertyGroup>
+  <!--#endif-->
 </Project>

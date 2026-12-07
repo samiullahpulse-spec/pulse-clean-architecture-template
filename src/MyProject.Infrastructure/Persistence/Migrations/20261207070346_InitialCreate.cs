@@ -51,6 +51,7 @@ namespace MyProject.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_AspNetUsers", x => x.Id);
                 });
 
+#if (IncludeSample)
             migrationBuilder.CreateTable(
                 name: "Products",
                 columns: table => new
@@ -75,6 +76,7 @@ namespace MyProject.Infrastructure.Persistence.Migrations
                     table.PrimaryKey("PK_Products", x => x.Id);
                 });
 
+#endif
             migrationBuilder.CreateTable(
                 name: "AspNetRoleClaims",
                 columns: table => new
@@ -219,6 +221,7 @@ namespace MyProject.Infrastructure.Persistence.Migrations
                 column: "NormalizedUserName",
                 unique: true,
                 filter: "[NormalizedUserName] IS NOT NULL");
+#if (IncludeSample)
 
             migrationBuilder.CreateIndex(
                 name: "IX_Products_Name",
@@ -231,6 +234,7 @@ namespace MyProject.Infrastructure.Persistence.Migrations
                 column: "Sku",
                 unique: true,
                 filter: "[IsDeleted] = 0");
+#endif
         }
 
         /// <inheritdoc />
@@ -251,9 +255,11 @@ namespace MyProject.Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "AspNetUserTokens");
 
+#if (IncludeSample)
             migrationBuilder.DropTable(
                 name: "Products");
 
+#endif
             migrationBuilder.DropTable(
                 name: "AspNetRoles");
 

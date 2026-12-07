@@ -12,6 +12,10 @@
     "HttpsPort": {
       "longName": "https-port",
       "shortName": ""
+    },
+    "IncludeSample": {
+      "longName": "include-sample",
+      "shortName": ""
     }
   }
 }

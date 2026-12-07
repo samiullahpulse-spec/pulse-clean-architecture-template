@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MyProject.Application.Common.Interfaces;
+#if (IncludeSample)
 using MyProject.Domain.Entities;
+#endif
 using MyProject.Infrastructure.Identity;
 
 namespace MyProject.Infrastructure.Persistence.Context;
@@ -13,7 +15,9 @@ namespace MyProject.Infrastructure.Persistence.Context;
 public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
     : IdentityDbContext<ApplicationUser>(options), IApplicationDbContext
 {
+#if (IncludeSample)
     public DbSet<Product> Products => Set<Product>();
+#endif
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

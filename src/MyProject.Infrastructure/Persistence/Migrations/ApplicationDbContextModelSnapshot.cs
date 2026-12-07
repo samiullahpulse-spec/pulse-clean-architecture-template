@@ -157,6 +157,7 @@ namespace MyProject.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+#if (IncludeSample)
             modelBuilder.Entity("MyProject.Domain.Entities.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -225,6 +226,7 @@ namespace MyProject.Infrastructure.Persistence.Migrations
                     b.ToTable("Products", (string)null);
                 });
 
+#endif
             modelBuilder.Entity("MyProject.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")

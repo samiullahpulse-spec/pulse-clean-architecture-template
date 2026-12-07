@@ -40,9 +40,20 @@ dotnet tool restore
 dotnet build
 ```
 
-Optional: `--company Acme`, `--http-port 5000`, `--https-port 7000`. For example,
-`dotnet new pulse-api -n Acme.Orders --company Acme`. Then follow the [Quick start](#1-quick-start)
-to set the JWT key and run it. See [§13](#13-creating-a-new-project-from-the-template) for all options.
+By default the project is clean: authentication, users and all the reusable building blocks,
+with no business entities. Add `--include-sample` to also get the sample **Product** feature
+(entity, CRUD endpoints, migration and tests) as a worked example of the CQRS flow:
+
+```bash
+dotnet new pulse-api -n YourProjectName --include-sample
+```
+
+Other options: `--company Acme`, `--http-port 5000`, `--https-port 7000`. Then follow the
+[Quick start](#1-quick-start) to set the JWT key and run it. See
+[§13](#13-creating-a-new-project-from-the-template) for all options.
+
+> The `Product` code referenced throughout this README is that optional sample. Create a project
+> with `--include-sample` to read it as a reference while building your own features.
 
 ---
 
@@ -101,6 +112,8 @@ curl -X POST http://localhost:5080/api/v1/auth/register -H "Content-Type: applic
 curl -X POST http://localhost:5080/api/v1/auth/login -H "Content-Type: application/json" \
      -d '{"email":"jane@example.com","password":"Str0ng!Passw0rd"}'
 # use data.accessToken from the response:
+curl http://localhost:5080/api/v1/auth/me -H "Authorization: Bearer <token>"
+# with the sample feature (--include-sample):
 curl -X POST http://localhost:5080/api/v1/products -H "Authorization: Bearer <token>" \
      -H "Content-Type: application/json" -d '{"name":"Desk","sku":"DSK-1","price":199.99,"stockQuantity":5}'
 curl "http://localhost:5080/api/v1/products?pageNumber=1&pageSize=10&sortBy=price&sortDescending=true"
@@ -623,13 +636,14 @@ dotnet test
 | `-n, --name` | folder name | Replaces `MyProject` everywhere: project/folder/file names, namespaces, DB name, log file name, Swagger title, JWT issuer |
 | `--company` | `MyCompany` | Solution file name (`<Company>.Template.sln`) and assembly `Company` metadata |
 | `--http-port` / `--https-port` | `5080` / `7080` | Launch profile ports |
+| `--include-sample` | `false` | Adds the sample `Product` feature: entity, commands/queries, controller, `Products` table in the initial migration, and its unit/integration tests |
 
 A fresh `UserSecretsId` is generated for each project. Manage templates with
 `dotnet new list pulse`, `dotnet new uninstall Pulse.CleanArchitecture.Templates`
 (or the folder path when installed from source). Bump `<Version>` in `templatepack/*.csproj` when publishing changes.
 
-After creating a project, typically: rename/remove the sample `Product` feature (see §15),
-regenerate the initial migration, and set secrets (§1).
+After creating a project, set secrets (§1) and add your first entity (§9). If you used
+`--include-sample`, remove the sample `Product` feature when you no longer need it (see §15).
 
 ---
 
@@ -661,7 +675,7 @@ regenerate the initial migration, and set secrets (§1).
 
 | To… | Do this |
 |---|---|
-| Remove the **sample Product feature** | Delete `Domain/Entities/Product.cs`, `Domain/Enums/ProductStatus.cs`, `Domain/Events/ProductCreatedEvent.cs`, `Application/Features/Products`, `Application/DTOs/Products`, `Application/Mappings/ProductMappings.cs`, `Infrastructure/.../ProductConfiguration.cs`, `ProductsController`, the `Products` `DbSet` and product tests; delete `Persistence/Migrations` and add a fresh `InitialCreate`. |
+| Remove the **sample Product feature** (only present with `--include-sample`) | Delete `Domain/Entities/Product.cs`, `Domain/Enums/ProductStatus.cs`, `Domain/Events/ProductCreatedEvent.cs`, `Application/Features/Products`, `Application/DTOs/Products`, `Application/Mappings/ProductMappings.cs`, `Infrastructure/.../ProductConfiguration.cs`, `ProductsController`, the `Products` `DbSet` and product tests; delete `Persistence/Migrations` and add a fresh `InitialCreate`. |
 | Remove **authentication** | Delete `Features/Auth`, `AuthController`, `Infrastructure/Identity`, change `ApplicationDbContext` to derive from `DbContext`, remove `AddIdentityAndJwt` and the `[Authorize]` attributes, keep `ICurrentUserService` returning null. |
 | Remove **API versioning** | Remove `AddApiVersioningWithExplorer`, `[ApiVersion]` attributes and the `v{version:apiVersion}` route segment; register a single `SwaggerDoc("v1", …)`. |
 | Use **another database** | Swap `Microsoft.EntityFrameworkCore.SqlServer` for the provider package (e.g. `Npgsql.EntityFrameworkCore.PostgreSQL`), change `UseSqlServer` in `Infrastructure/DependencyInjection.cs`, replace the `[IsDeleted] = 0` index filters with the provider's syntax, and regenerate migrations. |

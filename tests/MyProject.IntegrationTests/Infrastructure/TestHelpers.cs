@@ -42,6 +42,8 @@ public static class TestHelpers
     public static async Task<ApiResponse> ReadApiResponseAsync(this HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<ApiResponse>(Json))!;
 
+#if (IncludeSample)
     /// <summary>Unique SKU so tests sharing one database never collide.</summary>
     public static string UniqueSku(string prefix = "SKU") => $"{prefix}-{Guid.NewGuid():N}"[..20].ToUpperInvariant();
+#endif
 }

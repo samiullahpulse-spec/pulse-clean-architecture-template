@@ -38,6 +38,16 @@
       "description": "HTTPS port used by the WebAPI launch profile.",
       "defaultValue": "7080",
       "replaces": "7080"
+    },
+    "IncludeSample": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include the sample Product feature (entity, CQRS commands/queries, controller, migration and tests)."
+    },
+    "TemplateSource": {
+      "type": "computed",
+      "value": "(false)"
     }
   },
   "sources": [
@@ -60,6 +70,24 @@
             "**/TestResults/**",
             "**/*.user",
             "**/*.nupkg"
+          ]
+        },
+        {
+          "condition": "(!IncludeSample)",
+          "exclude": [
+            "src/MyProject.Domain/Entities/Product.cs",
+            "src/MyProject.Domain/Enums/ProductStatus.cs",
+            "src/MyProject.Domain/Events/ProductCreatedEvent.cs",
+            "src/MyProject.Application/DTOs/Products/**",
+            "src/MyProject.Application/Features/Products/**",
+            "src/MyProject.Application/Mappings/ProductMappings.cs",
+            "src/MyProject.Infrastructure/Persistence/Configurations/ProductConfiguration.cs",
+            "src/MyProject.WebAPI/Controllers/ProductsController.cs",
+            "tests/MyProject.UnitTests/Domain/ProductTests.cs",
+            "tests/MyProject.UnitTests/Features/Products/**",
+            "tests/MyProject.IntegrationTests/Api/ProductsEndpointsTests.cs",
+            "tests/MyProject.IntegrationTests/Persistence/GetProductsQueryHandlerTests.cs",
+            "tests/MyProject.IntegrationTests/Persistence/RepositoryTests.cs"
           ]
         }
       ]

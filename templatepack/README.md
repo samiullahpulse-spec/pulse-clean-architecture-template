@@ -35,6 +35,9 @@ dotnet test
 | `--company` | `MyCompany` | Solution file name (`<Company>.Template.sln`) and assembly metadata |
 | `--http-port` | `5080` | HTTP port of the launch profile |
 | `--https-port` | `7080` | HTTPS port of the launch profile |
+| `--include-sample` | `false` | Adds a sample Product CRUD feature (with migration and tests) as a worked example |
+
+Projects are clean by default: authentication, users and the reusable building blocks, with no business entities.
 
 Then set a JWT signing key and run:
 

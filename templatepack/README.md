@@ -39,7 +39,15 @@ dotnet test
 
 Projects are clean by default: authentication, users and the reusable building blocks, with no business entities.
 
-Then set a JWT signing key and run:
+**Windows:** add `--allow-scripts yes`, or answer **Y** when asked, and a one-time setup script runs. It
+picks a free LocalDB database name (`Acme.OrdersDb`, or `Acme.OrdersDb1`, `Acme.OrdersDb2`, … if the
+name already exists) and stores a random JWT key in user-secrets. Then open the solution and press F5:
+
+```
+dotnet new pulse-api -n Acme.Orders --allow-scripts yes
+```
+
+**macOS/Linux** (or if you skipped the script): set a JWT signing key and run:
 
 ```
 dotnet user-secrets set "Jwt:SecretKey" "<at least 32 random characters>" --project src/Acme.Orders.WebAPI

@@ -34,11 +34,20 @@ dotnet new install ./pulse-clean-architecture-template
 **Create a project with your own name:**
 
 ```bash
-dotnet new pulse-api -n YourProjectName
+dotnet new pulse-api -n YourProjectName --allow-scripts yes
 cd YourProjectName
-dotnet tool restore
 dotnet build
 ```
+
+On Windows, `dotnet new` then runs `setup-dev.ps1` once. The script:
+
+* picks a free LocalDB database name: `YourProjectNameDb`, or `YourProjectNameDb1`, `YourProjectNameDb2`, …
+  if that name already exists;
+* stores a random JWT signing key in user-secrets.
+
+So the project runs straight away with **F5** in Visual Studio. Without `--allow-scripts yes`, `dotnet new`
+asks before running the script (answer **Y**). If you skipped it, run it yourself in the project folder:
+`powershell -ExecutionPolicy Bypass -File setup-dev.ps1`. On macOS/Linux, follow the [Quick start](#1-quick-start).
 
 By default the project is clean: authentication, users and all the reusable building blocks,
 with no business entities. Add `--include-sample` to also get the sample **Product** feature
@@ -80,6 +89,9 @@ Other options: `--company Acme`, `--http-port 5000`, `--https-port 7000`. Then f
 ## 1. Quick start
 
 **Prerequisites:** .NET SDK 10.0.100+, SQL Server or LocalDB (Windows: installed with Visual Studio).
+
+> **Windows + LocalDB:** if `setup-dev.ps1` ran when the project was created (see
+> [Install](#install-the-template-and-create-your-project)), steps 1–2 are already done. Just press F5.
 
 ```bash
 # 1. Restore local tools (dotnet-ef) and packages

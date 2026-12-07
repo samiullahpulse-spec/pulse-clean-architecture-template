@@ -63,6 +63,10 @@
       "defaultValue": "7080",
       "replaces": "7080"
     },
+    "OS": {
+      "type": "bind",
+      "binding": "env:OS"
+    },
     "IncludeSample": {
       "type": "parameter",
       "datatype": "bool",
@@ -115,6 +119,25 @@
           ]
         }
       ]
+    }
+  ],
+  "postActions": [
+    {
+      "condition": "(OS == \"Windows_NT\")",
+      "description": "Picks a free LocalDB database name (MyProjectDb, MyProjectDb1, ...) and stores a development JWT key in user-secrets.",
+      "manualInstructions": [
+        {
+          "text": "Run 'powershell -ExecutionPolicy Bypass -File setup-dev.ps1' in the project folder."
+        }
+      ],
+      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
+      "args": {
+        "executable": "powershell",
+        "args": "-NoProfile -ExecutionPolicy Bypass -File setup-dev.ps1",
+        "redirectStandardOutput": false,
+        "redirectStandardError": false
+      },
+      "continueOnError": true
     }
   ]
 }

@@ -73,11 +73,28 @@
       "defaultValue": "false",
       "description": "Include the sample Product feature (entity, CQRS commands/queries, controller, migration and tests)."
     },
-    "Frontend": {
+    "AppType": {
       "type": "parameter",
-      "datatype": "bool",
-      "defaultValue": "false",
-      "description": "Add a Blazor WebAssembly frontend (sign in, register, profile) that calls the API."
+      "datatype": "choice",
+      "displayName": "Application type",
+      "description": "API only, or API plus a Blazor WebAssembly web frontend.",
+      "defaultValue": "api",
+      "choices": [
+        {
+          "choice": "api",
+          "displayName": "API only",
+          "description": "ASP.NET Core Web API (Swagger, JWT, CQRS) with no UI."
+        },
+        {
+          "choice": "web",
+          "displayName": "Web (API + Blazor frontend)",
+          "description": "The Web API plus a Blazor WebAssembly app: sign in, register, profile and an admin Users page."
+        }
+      ]
+    },
+    "Frontend": {
+      "type": "computed",
+      "value": "(AppType == \"web\")"
     },
     "Projects": {
       "type": "parameter",

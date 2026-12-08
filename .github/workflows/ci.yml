@@ -31,7 +31,7 @@ jobs:
           dotnet build Sample-Generated -c Release
           dotnet new pulse-api -n Sample.WithDemo --include-sample
           dotnet test Sample.WithDemo -c Release
-          dotnet new pulse-api -n Sample.Full --frontend --projects "RodMain,QC,LDA" --include-sample
+          dotnet new pulse-api -n Sample.Full --app-type web --projects "RodMain,QC,LDA" --include-sample
           dotnet test Sample.Full -c Release
 
   publish:

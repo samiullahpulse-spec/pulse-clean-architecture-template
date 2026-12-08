@@ -57,12 +57,24 @@ with no business entities. Add `--include-sample` to also get the sample **Produ
 dotnet new pulse-api -n YourProjectName --include-sample
 ```
 
-**Blazor frontend and project access.** `--frontend` adds a Blazor WebAssembly app (`src/YourProjectName.Web`)
-with sign in, registration, profile, sign out and an admin **Users** page. `--projects` lists the projects
-users can be given access to:
+**Choose API or Web.** `--app-type` picks what you get (in Visual Studio's *New Project* dialog it is the
+**Application type** dropdown):
+
+| `--app-type` | You get |
+|---|---|
+| `api` (default) | The Web API only (Swagger, JWT, CQRS), no UI |
+| `web` | The Web API **plus** a Blazor WebAssembly app (`src/YourProjectName.Web`) with sign in, registration, profile, sign out and an admin **Users** page |
 
 ```bash
-dotnet new pulse-api -n YourProjectName --frontend --projects "RodMain,QC,LDA" --allow-scripts yes
+dotnet new pulse-api -n YourProjectName --app-type api --allow-scripts yes
+dotnet new pulse-api -n YourProjectName --app-type web --allow-scripts yes
+```
+
+**Project access.** `--projects` lists the projects users can be given access to (works with both types;
+with `api` you assign them through the endpoints below):
+
+```bash
+dotnet new pulse-api -n YourProjectName --app-type web --projects "RodMain,QC,LDA" --allow-scripts yes
 ```
 
 How project access works:
@@ -80,7 +92,7 @@ are stored as Identity user claims (`AspNetUserClaims`), so no migration is need
 You need an administrator for the Users page. Seed one with user-secrets before the first run (§1, step 3):
 `Seed:AdminEmail` and `Seed:AdminPassword`.
 
-In Visual Studio pick the **API + Web** launch profile (next to the Start button) to run both, then open
+With `--app-type web`, in Visual Studio pick the **API + Web** launch profile (next to the Start button) to run both, then open
 <https://localhost:7090>. The frontend reads the API address from `src/YourProjectName.Web/wwwroot/appsettings.json`,
 and the API allows the frontend's origin in `Cors:AllowedOrigins` (`appsettings.Development.json`).
 
@@ -676,7 +688,7 @@ dotnet test
 | `--company` | `MyCompany` | Assembly `Company` metadata |
 | `--http-port` / `--https-port` | `5080` / `7080` | Launch profile ports |
 | `--include-sample` | `false` | Adds the sample `Product` feature: entity, commands/queries, controller, `Products` table in the initial migration, and its unit/integration tests |
-| `--frontend` | `false` | Adds `src/<Name>.Web`, a Blazor WebAssembly app (sign in, register, profile, admin Users page) and an **API + Web** Visual Studio launch profile |
+| `--app-type` | `api` | `api`: Web API only. `web`: also adds `src/<Name>.Web`, a Blazor WebAssembly app (sign in, register, profile, admin Users page) and an **API + Web** Visual Studio launch profile |
 | `--projects` | (none) | Comma-separated projects, e.g. `"RodMain,QC,LDA"`. Admins assign users to them; endpoints require them with `[Authorize(Policy = "Project:QC")]`. Stored in `ProjectAccess:Projects` |
 | `--allow-scripts yes` | prompt | Runs `setup-dev.ps1` (Windows): free LocalDB name + JWT key in user-secrets |
 

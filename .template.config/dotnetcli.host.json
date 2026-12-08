@@ -17,8 +17,8 @@
       "longName": "include-sample",
       "shortName": ""
     },
-    "Frontend": {
-      "longName": "frontend",
+    "AppType": {
+      "longName": "app-type",
       "shortName": ""
     },
     "Projects": {
